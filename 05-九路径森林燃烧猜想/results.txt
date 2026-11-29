@@ -1,0 +1,23 @@
+Actual runs, 2026-11-30; machine-dependent timings omitted.
+C++17 solver, all successful partitions checked in memory; no counterexample or witness-check error.
+n=8 lower=56 m=22 total=5812 impossible=117 burnable=5695
+n=8 lower=56 m=23 total=442089 impossible=1876 burnable=440213
+n=8 lower=56 m=24 total=6842599 impossible=9610 burnable=6832989
+n=9 lower=68 m=25 total=94 impossible=2 burnable=92
+n=9 lower=68 m=26 total=195666 impossible=188 burnable=195478
+n=9 lower=68 m=27 total=9470200 impossible=2357 burnable=9467843
+n=9 lower=78 m=27 total=1845 impossible=0 burnable=1845
+n=9 lower=78 m=28 total=913815 impossible=0 burnable=913815
+
+Independent Python multiset-count DP:
+n=8 lower=56 m=22 total=5812 impossible=117 expected_burnable=5695
+n=8 lower=56 m=23 total=442089 impossible=1876 expected_burnable=440213
+n=8 lower=56 m=24 total=6842599 impossible=9610 expected_burnable=6832989
+n=9 lower=68 m=25 total=94 impossible=2 expected_burnable=92
+n=9 lower=68 m=26 total=195666 impossible=188 expected_burnable=195478
+n=9 lower=68 m=27 total=9470200 impossible=2357 expected_burnable=9467843
+n=9 lower=78 m=27 total=1845 impossible=0 expected_burnable=1845
+n=9 lower=78 m=28 total=913815 impossible=0 expected_burnable=913815
+
+Distinct instances: 17870275 (n=9 lower=78 m=27 overlaps n=9 lower=68 m=27).
+All counts agree. No claim beyond the checked ranges; no retained bulk witness file.

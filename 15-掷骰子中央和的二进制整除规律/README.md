@@ -36,4 +36,21 @@ Sajid Khan Hussain 于 2026 年 11 月在 OEIS A402341 中提出了 16 面版本
 | 核对证明用到的多项式展开的每个系数 | 上述全部面数 | 38 组 |
 | 直接枚举每一种有序掷法 | $1\le L\le 6$，$0\le m\le 3$ | 24 组 |
 
-本条目为 AI 辅助的书面证明，尚未经人工审阅或 Lean 形式化验证。
+## Lean 形式化验证
+
+[主定理 `Dice.roll_valuation_iff`](lean/Dice.lean) 直接对有序掷法的个数作断言。每种结果是一个从骰子编号到面标的函数，Lean 对总和为 $(L-1)m$ 的所有函数计数。[计数引理](lean/Dice/Outcomes.lean)证明，这个个数等于骰子多项式的中央系数。
+
+对每个正整数 $L$，Lean 证明了一个充要条件：所有非负整数 $m$ 都满足整除规律，当且仅当 $L$ 是 $2$ 的幂。证明包括 $L=1$ 与 $m=0$。源码在 Lean 4.35.0-rc2、mathlib 同名版本下以警告视为错误的设置编译通过。随后用 `leanchecker` 对项目的七个模块逐一重放。主定理的传递公理依赖只有 `propext`、`Classical.choice`、`Quot.sound`。
+
+从仓库根目录复查（需安装 elan）：
+
+```sh
+cd '15-掷骰子中央和的二进制整除规律/lean'
+lake exe cache get
+lake build
+lake env leanchecker -v Dice
+```
+
+二进制位和的基础引理及多项式配对论证改编自 trureturing 的 16 面形式化。此处补全了任意面数的多项式展开、所有二次幂面数的系数估值、两枚骰子的必要性证明，以及有序掷法与系数的对应。来源注记保存在相关源码中。[上游证明](https://github.com/the-omega-institute/trureturing/blob/6e3d2cfaaf8705df1c20186e0d164e3336e69d12/D5/S3/Combinatorics/BinomialBases/HussainA402341CentralCoefficientValuation.lean) · [Apache 2.0 许可证](lean/LICENSE-Apache-2.0)
+
+本条目在 AI 辅助下完成，尚未经人工审阅。

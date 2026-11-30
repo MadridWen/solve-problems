@@ -25,9 +25,31 @@ $$
 | 4 | 10 | 7 | 28 | 5 | 6 |
 | 5 | 13 | 9 | 244 | 29 | 46 |
 
+## Lean 形式化验证
+
+[RookBoards.lean](RookBoards.lean) 使用 Lean 4.35.0-rc2 自带的标准库。令 $r=n-1$。代码用三个非负整数表示一个格子，用三个行号分别无重复来定义互不攻击。最优的定义要求车数至少与任意合法摆法一样多。
+
+| 定理 | 验证内容 |
+|---|---|
+| `size_le`、`witness_attains` | 上界为 $2r+1$，并对所有 $r$ 构造出达到上界的摆法。 |
+| `same_placements` | 同一组坐标在三角棋盘上最优，当且仅当它在中央六角棋盘上最优。 |
+| `same_symmetries`、`hex_equivalence` | 轴置换及整体反号表示旋转和镜像，任意重排表示棋子无标号。允许平移来匹配最优图案时，各方向占满的行号迫使平移量为零。 |
+| `same_classes`、`common_finite_count` | 两边的对称类别类型相等，且存在同一个自然数 $k$，使两边都与 $\{0,\ldots,k-1\}$ 一一对应。 |
+
+在此目录运行以下命令即可复核。`lean-toolchain` 为 elan 指定版本。
+
+```sh
+lean -DwarningAsError=true -o RookBoards.olean RookBoards.lean
+LEAN_PATH=. leanchecker -v RookBoards
+LEAN_PATH=. leanexport RookBoards -- RookBoards.common_finite_count RookBoards.hex_equivalence > rook-proof.ndjson
+lean4lean --import rook-proof.ndjson
+```
+
+本次检查中源码零警告通过，`leanchecker` 重放了该模块。`lean4lean` 对上述导出证明及其依赖独立检查了 3075 项声明。逐条审计 13 个公开定理后，公理依赖只出现 `propext`、`Classical.choice`、`Quot.sound`，没有 `sorryAx`。上表中的具体摆法数由 Python 枚举，Lean 证明的对象是对所有半径成立的计数相等命题。
+
 ## 出处与结论范围
 
-2026-11-30 检索时，Václav Kotěšovec 的 A350191 条目仍将上述等式列为猜想，作者还给出了区分两种去重方式的示意图。三角棋盘的最大车数已有文献证明。本文给出特定边长族上两种棋盘摆法及其对称类的直接对应；未查到单独证明此条目等式的文献，首证优先权未经确认。书面证明由 AI 辅助完成，尚未经人工审阅或 Lean 形式化。
+2026-11-30 检索时，Václav Kotěšovec 的 A350191 条目仍将上述等式列为猜想，作者还给出了区分两种去重方式的示意图。三角棋盘的最大车数已有文献证明。本文给出特定边长族上两种棋盘摆法及其对称类的直接对应；未查到单独证明此条目等式的文献，首证优先权未经确认。书面证明由 AI 辅助完成，Lean 已检查上述形式化命题。三坐标棋盘和网格对称与 OEIS 文字定义的对应关系尚未经人工审阅。
 
 - [OEIS A350191 · 原猜想](https://oeis.org/A350191) · [作者给出的边长 10 示例](https://oeis.org/A350191/a350191.pdf)
 - [OEIS A309260 · 六角棋盘的计数定义](https://oeis.org/A309260) · [OEIS A350041 · 保持三角棋盘外框的对称计数](https://oeis.org/A350041)

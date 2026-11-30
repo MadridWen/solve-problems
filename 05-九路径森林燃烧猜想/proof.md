@@ -47,4 +47,4 @@
 
 后续来源：公开研究网页 [Eight Streets on Fire](https://www.wolframcollatzmahler.com/eightstreets/index.html) 报告 2026-10-19 通过 64,787,844 个关键实例确定 L_8=68，并描述九路径仍待检验的有限规模；网页结果为外部报告，本次没有独立审核其全部代码或证书。搜索未发现九路径完整解决的可信文献，但有限检索不能证明绝对无人解决。另见 https://mathdb.com/p/361189/the-deficient-path-forest-conjecture-on-impossibly-burnable 。
 
-不把有限测试等同于一般证明；本稿仅为可复现的部分进展，没有声称优先权、完整解决或已正式形式化。
+有限穷举的范围与第 3 节归约所需的全部关键层不同。第 2 节的奇数分割障碍和第 3 节关于平方和实例的归约已由 [Lean](NinePaths.lean) 验证；一般猜想仍然开放。

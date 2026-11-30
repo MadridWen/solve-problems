@@ -21,4 +21,10 @@
 
 [完整证明](proof.md) 给出了至多四个候选分数的公式，说明如何处理两个缺失速度共同决定最优时刻的情况，并证明上述等号分类。[核验程序](verify.py) 用不同的方法求精确最优值。运行 **python3 verify.py**，即可复现 $3\le N\le40$ 下全部 **10,659** 组比较，只需 Python 标准库。
 
-已有研究讨论过连续速度中删去单个速度、删去指定倍数和替换速度。本文把一般孤独跑者猜想作为开放问题，研究任意删去两个速度后所得的距离；上述公式与分类的首创性尚未确认。本项目的推导由 AI 辅助完成，未经人工审阅或 Lean 形式化核验。[Zhang 的相关研究](https://arxiv.org/abs/2608.13599v3) · [单速度删除公式及文献说明](https://itsdavis.com/solved-conjectures/results/zhang-deletion-values/proof/)
+已有研究讨论过连续速度中删去单个速度、删去指定倍数和替换速度。本文把一般孤独跑者猜想作为开放问题，研究任意删去两个速度后所得的距离；上述公式与分类的首创性尚未确认。本项目的推导由 AI 辅助完成，未经人工审阅。[Zhang 的相关研究](https://arxiv.org/abs/2608.13599v3) · [单速度删除公式及文献说明](https://itsdavis.com/solved-conjectures/results/zhang-deletion-values/proof/)
+
+## Lean 验证范围
+
+四类 Farey 区间的局部极值；删去最大两个速度后的全局最优值，以及从 1 至 8 中删去 3、7 后全局最优值恰为 1/5。任意删去两速度的一般公式及其取等分类尚未全部形式化。 [Lean 源码](FareyCells.lean)
+
+在仓库根目录执行 `python3 scripts/check_lean_supplements.py 12` 可重新编译并用内核重放。依赖安装步骤见[仓库说明](../README-zh.md#lean-形式化验证)。

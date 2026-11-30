@@ -21,3 +21,9 @@ python3 verify.py
 ```
 
 程序只用 Python 标准库。它复算最短碰撞长度，输出每组碰撞的两个串，并从每个起点逐字模拟 Horner 自动机。渐近结论由书面证明给出。本文在 AI 辅助下完成，尚未经过人工核验。
+
+## Lean 验证范围
+
+等长词从全部共同起点碰撞的判据、12 组碰撞见证，以及状态上限 M=2 至 6 的精确最短长度。更大 M 的最短性和渐近上下界仍见原题推导与计算。 [Lean 源码](HornerCollision.lean)
+
+在仓库根目录执行 `python3 scripts/check_lean_supplements.py 07` 可重新编译并用内核重放。依赖安装步骤见[仓库说明](../README-zh.md#lean-形式化验证)。

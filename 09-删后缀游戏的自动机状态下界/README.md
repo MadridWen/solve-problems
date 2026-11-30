@@ -19,3 +19,9 @@ Yusuke Inoue 和 Hiroki Inazu 在 2026 年 11 月 4 日版预印本 *Word Subtra
 ## 复核
 
 在本目录运行 `python3 verify.py`。程序使用原游戏规则逐个检查可以删去的后缀，计算每个见证串接上 $0,1,\ldots,n-1$ 个 0 后的真实胜负。默认覆盖 $1\le n\le 10$。提交前用 `python3 verify.py --max-n 12` 核验了 8,190 个见证串和 90,114 个胜负答案。任意 $n$ 的结论由书面证明给出。
+
+## Lean 验证范围
+
+对每个正整数 n，构造 n 条长度 n 的规则，证明任何正确 DFA 至少需 2ⁿ 个状态，并排除按最长规则或规则总长计的多项式上界。书面证明对任意有限规则表给出的通用上界另行处理。 [Lean 源码](SuffixStateLowerBound.lean)
+
+在仓库根目录执行 `python3 scripts/check_lean_supplements.py 09` 可重新编译并用内核重放。依赖安装步骤见[仓库说明](../README-zh.md#lean-形式化验证)。

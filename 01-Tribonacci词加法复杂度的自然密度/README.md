@@ -49,3 +49,9 @@ python verify_tribonacci.py
 
 - Pierre Popoli、Jeffrey Shallit、Manon Stipulanti，*Additive Word Complexity and Walnut*，FSTTCS 2024。定理 18 给出三个可能取值，备注 19 提出比例问题。[论文与 DOI](https://doi.org/10.4230/LIPIcs.FSTTCS.2024.32)
 - Ondřej Turek，*Abelian Complexity Function of the Tribonacci Word*，Journal of Integer Sequences 18 (2015)，Article 15.3.4。这里使用公式 (18)、例 4 和推论 6 重建自动机。[论文](https://cs.uwaterloo.ca/journals/JIS/VOL18/Turek/turek3.html)
+
+## Lean 验证范围
+
+76 状态表的同步词、归一化特征向量方程及三组精确权重。从无限词导出该表、证明对任意上界的自然密度收敛，仍见书面证明。 [Lean 源码](TribonacciCertificate.lean)
+
+在仓库根目录执行 `python3 scripts/check_lean_supplements.py 01` 可重新编译并用内核重放。依赖安装步骤见[仓库说明](../README-zh.md#lean-形式化验证)。

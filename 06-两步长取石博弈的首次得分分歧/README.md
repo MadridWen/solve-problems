@@ -44,3 +44,9 @@ Z3 4.13.3 对三个查询均返回 `unsat`。这些查询检查任意整数参�
 - Urban Larsson、Reshef Meir、Yair Zick，*Cumulative Games: Who is the current player?*，已明确指出步长 2、3 的游戏不受平局规则影响。[原文第 2 节](https://arxiv.org/html/2005.06326v2)
 
 截至整理日期，按论文题名、作者、猜想编号、步长比例与首次分歧公式检索，未找到这两项一般性陈述的既有完整证明。该检索不能确定优先权。[独立问题索引](https://mathdb.com/p/371181/the-first-friendly-versus-antagonistic-discrepancy-outside-t)
+
+## Lean 验证范围
+
+对 0 < a < b ≤ 2a，验证四种平局偏好的得分比较、首次分歧的最小堆大小和临界得分，包括永不分歧的整除情形。原文另引已有结果处理 b > 2a，本文件覆盖上述参数范围；目录中另有 Z3 交叉核验。 [Lean 源码](ScoringGame.lean)
+
+在仓库根目录执行 `python3 scripts/check_lean_supplements.py 06` 可重新编译并用内核重放。依赖安装步骤见[仓库说明](../README-zh.md#lean-形式化验证)。

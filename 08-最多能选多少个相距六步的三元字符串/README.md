@@ -68,3 +68,9 @@ Edges: 8158530
 All roots checked: 9477
 No clique of size 8.
 ```
+
+## Lean 验证范围
+
+八个给定码字互不相同、长度至多 8，任意两码字至少相距六步；证明允许在任意位置插入、删除或替换。这给出下界 8；排除第九个码字仍依赖原 C++ 的团搜索。 [Lean 源码](TernaryEditCode.lean)
+
+在仓库根目录执行 `python3 scripts/check_lean_supplements.py 08` 可重新编译并用内核重放。依赖安装步骤见[仓库说明](../README-zh.md#lean-形式化验证)。

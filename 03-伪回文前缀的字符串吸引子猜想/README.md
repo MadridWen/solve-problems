@@ -18,3 +18,9 @@ python3 verify.py
 ```
 
 截至 2026 年 11 月 29 日，按论文标题、作者、DOI、猜想原文和反例字符串检索，未查到已公开的直接反驳。论文中的普遍上界由此被反例否定。这里给出的精确最小值针对最短反例。
+
+## Lean 验证范围
+
+长度 36 的反例确由五次所需的最短闭包生成，最小吸引子大小恰为 5，推翻了上界 4。所有更短前缀的枚举及长度 36 的反例总数仍由 Python 核验。 [Lean 源码](PseudopalindromeAttractor.lean)
+
+在仓库根目录执行 `python3 scripts/check_lean_supplements.py 03` 可重新编译并用内核重放。依赖安装步骤见[仓库说明](../README-zh.md#lean-形式化验证)。

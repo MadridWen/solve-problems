@@ -30,3 +30,9 @@ python3 verify.py 2026
 ~~~
 
 第一条命令核验全部证书，并逐个检查长度 17 到 1000 的构造。一般结论由证明中的归纳给出。
+
+## Lean 验证范围
+
+对所有 n ≥ 17，一基区间可用互异的模数精确覆盖，每个模数至少为 3 且每条规则至少命中两点。对 n ≥ 114，所有模数还可取为 3 的倍数。程序读取原题的 certificates.json，Lean 内核核验 363 个基础覆盖，再以归纳推广到所有长度。 [Lean 源码](IntervalCovers.lean)
+
+在仓库根目录执行 `python3 scripts/check_lean_supplements.py 04` 可重新编译并用内核重放。依赖安装步骤见[仓库说明](../README-zh.md#lean-形式化验证)。

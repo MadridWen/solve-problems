@@ -42,3 +42,9 @@ python3 verify.py
 ~~~
 
 截至 2026 年 11 月 30 日，按论文标题、猜想编号、公式及系数检索，未找到专门更正公式（36）的公开勘误。作者的后续论文给出固定朝向的总数。Aggarwal 与 Ram 已记载本证明用到的棋盘与有序拆分之间的对应。本项目的推导由 AI 辅助完成，尚未经人工审阅，首创性未确认。[Mathar 原文与版本记录](https://arxiv.org/abs/1311.6135) · [Mathar 后续论文](https://arxiv.org/abs/1406.7788) · [Aggarwal 与 Ram，备注 2.3](https://arxiv.org/pdf/2206.04437#page=5)
+
+## Lean 验证范围
+
+对所有宽度，验证恰有一个 HH 接缝的横竖块词按倒序合并后的精确计数、权重递推和原式的符号误差。把实际棋盘铺法与这些块词及其对称对应起来的几何步骤仍见书面证明。 [Lean 源码](TilingWords.lean)
+
+在仓库根目录执行 `python3 scripts/check_lean_supplements.py 13` 可重新编译并用内核重放。依赖安装步骤见[仓库说明](../README-zh.md#lean-形式化验证)。

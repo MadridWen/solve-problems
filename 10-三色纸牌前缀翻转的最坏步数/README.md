@@ -30,4 +30,10 @@ diff -u examples.txt /tmp/flip-examples.txt
 
 [证明、算法和输出字段](proof.md) · [完整核验程序](verify.cpp) · [独立示例核验](check_examples.py)
 
-本题的数学推导和程序均由 AI 辅助完成，尚未经过人工核验或 Lean 形式化验证。
+本题的数学推导和程序均由 AI 辅助完成，尚未经过人工核验。
+
+## Lean 验证范围
+
+任意颜色数下，严格多数牌组的直径恰为 2r，其中 r 为非多数色牌数；还验证了共同后缀引理及长度 14、15、16 的三条具体路径。这三条路径的最短性及对应长度的全局直径仍由原来的搜索核验。 [Lean 源码](PrefixReversal.lean)
+
+在仓库根目录执行 `python3 scripts/check_lean_supplements.py 10` 可重新编译并用内核重放。依赖安装步骤见[仓库说明](../README-zh.md#lean-形式化验证)。

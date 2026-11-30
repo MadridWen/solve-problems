@@ -1,13 +1,15 @@
 # solve-problems
 
-## 中文
-
-这个项目源于兴趣，记录了借助 AI 探索数学和理论计算机科学问题的过程。
-
-**本仓库目前收录的所有证明均在 AI 辅助下完成，尚未经过人工核验，仅供参考。**
-
-## English
+[简体中文](README-zh.md)
 
 This project explores problems in mathematics and theoretical computer science with the help of AI, out of curiosity and for fun.
 
 **All proofs currently in this repository were developed with AI assistance. None have been verified by a human. They are provided for reference only.**
+
+## Lean verification
+
+**02 · Shortest subset-avoiding words in cyclic automata** is the only entry with a Lean formalization. Lean 4.19.0 with mathlib v4.19.0 checked all 46 named theorems and 3 examples with warnings treated as errors. An axiom audit of all 46 theorems found only `propext`, `Classical.choice` and `Quot.sound`, with no `sorryAx` proof placeholders. [Lean source](02-循环自动机的最短子集避开词/ShortestAvoidingWords.lean)
+
+The formalization covers sections 2 and 3 of the written proof. It shows that the backward scan detects avoidance, that the order of legal greedy deletions within a phase does not affect the result, and that the first phase to clear the forbidden set gives a shortest avoiding word. If that phase is reached after $T$ rotations, the shortest length is $|F|+T$, where $F$ is the forbidden set. Every shortest word maps the full state set onto the complement of $F$. The residue-class criterion, the sharp $kn$ bound, the priority-queue algorithm and the single-merge closed form in sections 4–6 remain outside the Lean formalization. [Written proof](02-循环自动机的最短子集避开词/proof.md)
+
+Entries 01, 03, 04, 05 and 06 currently contain no Lean files. Entry 06 includes separate [Z3 checks](06-两步长取石博弈的首次得分分歧/verify_induction.smt2).

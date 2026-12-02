@@ -7,7 +7,7 @@ A collection of proofs, computational experiments, and Lean formalizations explo
 **All proofs were developed with AI assistance and have not been reviewed by a human. They are provided for reference only.**
 
 <details>
-<summary>Browse all 17 entries and their Lean verification scope</summary>
+<summary>Browse all 18 entries and their Lean verification scope</summary>
 
 | Problem | What Lean verifies |
 | --- | --- |
@@ -28,6 +28,7 @@ A collection of proofs, computational experiments, and Lean formalizations explo
 | [15 · Central dice totals](15-掷骰子中央和的二进制整除规律/) | 2-adic valuation classification for ordered rolls of an even number of dice, for every face count |
 | [16 · Ten elementary open problems](16-十个初等数学开放问题的部分结果/) | Partial results with a scope table for all ten chapters |
 | [17 · Sierpiński fractions](17-谢尔宾斯基分数猜想的最小分母判据/) | Smallest-first-denominator criterion for n ≥ 6 with n ≡ 1 (mod 5) |
+| [18 · Squarefree numbers and powers of two](18-平方自由数与二的幂/) | Three exact modular periods and a common class of exponents avoiding the three prime squares |
 
 </details>
 
@@ -43,6 +44,6 @@ With elan and Python 3 installed, run these commands from the repository root to
 python3 scripts/check_lean_supplements.py
 ```
 
-Entry 02 gives its Lean 4.19.0 command in the [source header](02-循环自动机的最短子集避开词/ShortestAvoidingWords.lean). Entries 14–17 give their commands in their own READMEs.
+Entry 02 gives its Lean 4.19.0 command in the [source header](02-循环自动机的最短子集避开词/ShortestAvoidingWords.lean). Entries 14–18 give their commands in their own READMEs.
 
 </details>

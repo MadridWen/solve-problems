@@ -89,6 +89,19 @@ public:
                   << " individually_checked=" << individual_ << '\n';
     }
 
+    void export_region(Mask mask, int paths, int lo) {
+        if ((mask & ~full_mask_) || paths < 2 || paths > path_count ||
+            lo < floor_ || lo > upper_)
+            throw std::invalid_argument("invalid suffix region");
+        int sum = 0;
+        for (Mask bits = mask; bits; bits &= bits - 1)
+            sum += 2 * __builtin_ctzll(bits) + 1;
+        if (!certify(mask, paths, sum, lo))
+            throw std::runtime_error("suffix region was not certified");
+        write_region(std::cout, mask, paths, sum, lo);
+        std::cout << '\n';
+    }
+
 private:
     int rounds_, floor_, upper_;
     Mask full_mask_;
@@ -113,7 +126,7 @@ private:
 
     struct Placement {
         Mask first_choice = 0;
-        bool covers_every_suffix = false;
+        Mask covering_choice = 0;
     };
 
     Placement place_first(Mask mask, int k, int sum, int length) {
@@ -122,11 +135,27 @@ private:
         visit_choices(mask, length, k, [&](Mask choice) {
             if (!result.first_choice)
                 result.first_choice = choice;
-            result.covers_every_suffix = certify(mask ^ choice, k-1, sum-length, length);
+            if (certify(mask ^ choice, k-1, sum-length, length))
+                result.covering_choice = choice;
             // Limiting work here only sends additional cases to the fallback.
-            return result.covers_every_suffix || ++attempts == 8;
+            return result.covering_choice || ++attempts == 8;
         });
         return result;
+    }
+
+    bool cover_three(Mask mask, int a, int remainder,
+                     std::vector<Mask>* certificate = nullptr) const {
+        SubsetSums missing;
+        for (int b = first_min(2, remainder, a); b <= first_max(2, remainder); ++b)
+            missing.set(b);
+        if (missing.none()) return true;
+        return visit_choices(mask, a, 3, [&](Mask choice) {
+            const SubsetSums covered = missing & subset_sums(mask ^ choice);
+            if (certificate && covered.any())
+                certificate->push_back(choice);
+            missing &= ~covered;
+            return missing.none();
+        });
     }
 
     // True is a certificate for ALL legal sorted suffixes. False is inconclusive.
@@ -155,19 +184,45 @@ private:
         }
         for (int a = low; a <= high; ++a) {
             if (k == 3) {
-                SubsetSums missing;
-                for (int b = first_min(2, sum-a, a); b <= first_max(2, sum-a); ++b)
-                    missing.set(b);
-                const bool covered = visit_choices(mask, a, k, [&](Mask choice) {
-                    missing &= ~subset_sums(mask ^ choice);
-                    return missing.none();
-                });
-                if (!covered) return false;
-            } else if (!place_first(mask, k, sum, a).covers_every_suffix) {
+                if (!cover_three(mask, a, sum-a)) return false;
+            } else if (!place_first(mask, k, sum, a).covering_choice) {
                 return false;
             }
         }
         return true;
+    }
+
+    // Serialize successful shared regions as Lean data. Coverage is replayed
+    // from the root context in Lean, including every legal prefix choice.
+    void write_region(std::ostream& out, Mask mask, int k, int sum, int lo) {
+        const int low = first_min(k, sum, lo), high = first_max(k, sum);
+        if (low > high) {
+            out << ".empty";
+        } else if (k == 2) {
+            out << ".two";
+        } else {
+            out << (k == 3 ? ".three [" : ".branch [");
+            for (int a = low; a <= high; ++a) {
+                if (a != low) out << ", ";
+                if (k == 3) {
+                    std::vector<Mask> choices;
+                    if (!cover_three(mask, a, sum-a, &choices))
+                        throw std::logic_error("could not replay three-path region");
+                    out << '[';
+                    for (std::size_t i = 0; i < choices.size(); ++i)
+                        out << (i ? ", " : "") << choices[i];
+                    out << ']';
+                } else {
+                    const Mask choice = place_first(mask, k, sum, a).covering_choice;
+                    if (!choice)
+                        throw std::logic_error("could not replay certified prefix");
+                    out << '(' << choice << ", ";
+                    write_region(out, mask ^ choice, k-1, sum-a, a);
+                    out << ')';
+                }
+            }
+            out << ']';
+        }
     }
 
     // Here prefix_ holds a COMPLETE original forest. Its partition may differ
@@ -218,7 +273,7 @@ private:
                 continue;
             }
             const Placement placement = place_first(mask, k, sum, a);
-            if (placement.covers_every_suffix)
+            if (placement.covering_choice)
                 covered_ += completions_[k-1][a][sum-a];
             else if (placement.first_choice)
                 verify_region(mask ^ placement.first_choice, k-1, sum-a, a);
@@ -231,13 +286,20 @@ private:
 
 int main(int argc, char** argv) {
     try {
-        if (argc != 2 && argc != 3)
-            throw std::invalid_argument("usage: verify_critical ROUND [FLOOR]");
+        if (argc != 2 && argc != 3 && argc != 7)
+            throw std::invalid_argument("usage: verify_critical ROUND [FLOOR [--region MASK PATHS LOWER]]");
         const int rounds = std::stoi(argv[1]);
-        const int floor = argc == 3 ? std::stoi(argv[2]) : 68;
+        const int floor = argc >= 3 ? std::stoi(argv[2]) : 68;
         if (rounds < 25 || rounds > max_rounds || (floor != 68 && floor != 78))
             throw std::invalid_argument("require 25 <= ROUND <= 36 and FLOOR = 68 or 78");
-        Verifier(rounds, floor).run();
+        Verifier verifier(rounds, floor);
+        if (argc == 7) {
+            if (std::string(argv[3]) != "--region")
+                throw std::invalid_argument("expected --region MASK PATHS LOWER");
+            verifier.export_region(std::stoull(argv[4]), std::stoi(argv[5]), std::stoi(argv[6]));
+        } else {
+            verifier.run();
+        }
         return 0;
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

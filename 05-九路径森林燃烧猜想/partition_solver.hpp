@@ -4,7 +4,9 @@
 #include <algorithm>
 #include <cstdint>
 #include <numeric>
+#include <optional>
 #include <stdexcept>
+#include <utility>
 #include <vector>
 
 namespace partition_solver {
@@ -112,33 +114,47 @@ private:
 
 // Return true only after replaying the complete partition found by the search.
 // A malformed search witness is a verifier error, distinct from an unsolved target.
-inline bool has_checked_partition(int rounds, const std::vector<int>& lengths) {
+inline std::optional<std::vector<std::uint64_t>> checked_partition(
+    int rounds, const std::vector<int>& sorted_lengths) {
+    const auto& lengths = sorted_lengths;
     if (rounds < 1 || rounds > 63 || lengths.empty() ||
+        !std::is_sorted(lengths.begin(), lengths.end()) ||
         std::any_of(lengths.begin(), lengths.end(), [](int x) { return x <= 0; }) ||
         std::accumulate(lengths.begin(), lengths.end(), 0LL) != rounds * rounds)
-        return false;
+        return std::nullopt;
     const detail::Mask full = detail::bit(rounds) - 1;
     detail::Search search;
-    if (!search.solve(full, lengths)) return false;
+    if (!search.solve(full, lengths)) return std::nullopt;
     detail::Mask used = 0;
-    std::vector<int> sums;
+    std::vector<std::pair<int, detail::Mask>> groups;
     for (detail::Mask group : search.witness) {
         if (!group || (used & group) || (group & ~full))
             throw std::logic_error("invalid or overlapping witness mask");
         used |= group;
         int sum = 0;
-        while (group) {
-            sum += detail::odd(detail::smallest(group));
-            group &= group - 1;
+        for (auto bits = group; bits; bits &= bits - 1) {
+            sum += detail::odd(detail::smallest(bits));
         }
-        sums.push_back(sum);
+        groups.emplace_back(sum, group);
     }
-    std::sort(sums.begin(), sums.end());
-    auto expected = lengths;
-    std::sort(expected.begin(), expected.end());
-    if (used != full || sums != expected)
+    std::sort(groups.begin(), groups.end());
+    if (used != full || groups.size() != lengths.size())
         throw std::logic_error("witness does not realize the required partition");
-    return true;
+    std::vector<detail::Mask> masks;
+    for (std::size_t i = 0; i < groups.size(); ++i) {
+        if (groups[i].first != lengths[i])
+            throw std::logic_error("witness does not realize the required partition");
+        masks.push_back(groups[i].second);
+    }
+    return masks;
+}
+
+inline bool has_checked_partition(int rounds, const std::vector<int>& lengths) {
+    if (std::is_sorted(lengths.begin(), lengths.end()))
+        return checked_partition(rounds, lengths).has_value();
+    auto sorted = lengths;
+    std::sort(sorted.begin(), sorted.end());
+    return checked_partition(rounds, sorted).has_value();
 }
 } // namespace partition_solver
 #endif

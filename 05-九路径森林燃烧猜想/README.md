@@ -26,10 +26,35 @@ python3 reproduce.py
 
 [关键实例程序](verify_critical.cpp)可以一次证明共享同一前缀的许多种长度组合。未被覆盖的组合会退回逐例分割。[延伸程序](verify_extensions.cpp)枚举每个障碍父森林和每种不同长度的延伸。[独立计数](count_obstructions.py)用整数动态规划清点整个平方和层及关键域。此前 11 月 30 日的较小范围实验记录保存在 [results.txt](results.txt)。原有的 `verify.cpp` 和 `count.py` 命令仍可复算那些历史结果。
 
-[新的 Lean 文件](NinePathInduction.lean)使用 Lean 4.19.0 标准库。`noObstructionAt36` 对该层每个满足条件的森林证明计数无障碍。`all_rounds` 验证从有限前提推到任意轮数的分割归纳。未能剥去最大奇数的关键实例，以及障碍父例的无障碍延伸，分别以明确的命题作为前提。这两项由上面的 C++ 程序核验。图燃烧与奇数分割之间的等价见书面证明和原论文。
+## Lean 证书复核
+
+[归纳文件](NinePathInduction.lean)的 `noObstructionAt36` 证明第 36 层计数无障碍。`all_rounds` 原有的两个有限前提由新的 `all_rounds_of_remaining` 缩小到下表中的范围。图燃烧与奇数分割之间的等价仍见书面证明和原论文。
+
+| 范围 | Lean 独立核验结果 |
+| --- | --- |
+| 子集和 | `subsetSums_correct` 证明第 0 位初始化与逐项左移、按位或的递推。`subsetSumsBounded_bit` 证明逐步截断保留位宽内的所有查询结果。`two_path_complement` 从第一个目标的可达位和总和恢复两条路径的分割。[证明](NinePathPartition.lean) |
+| 分割证书 | `checkPartition_splitAt` 和 `checkRegion_splitAt` 将通过检查的逐例掩码和共享后缀证书转换为现有的 `SplitAt`。[检查器](NinePathCertificate.lean) |
+| 关键实例 | `criticalAt25` 覆盖第 25 层的 94 个关键实例，核验 92 个分割和 2 个计数障碍。`criticalRegionAt30` 覆盖排序后以 `[70, 70, 72, 84, 112]` 开头的 34 个关键实例。第 35、36 层关键域为空。[覆盖证明](NinePathFinite.lean) · [实例核验](NinePathPilot.lean) |
+| 障碍父例的延伸 | `extensionsFrom25` 证明父轮数 25 时所有障碍父例的延伸仍有障碍。`extensionsFrom26` 用 Lean 证明的计数上界剪枝、独立枚举父例和延伸，并核验 C++ 导出的 313 个无障碍子例。[覆盖证明](NinePathFinite.lean) · [实例核验](NinePathPilot.lean) |
+| 仍由 C++ 承担的有限前提 | `RemainingCriticalCases` 为第 26–34 层的关键实例，排除已验证的第 30 层前缀。`RemainingExtensions` 为父轮数第 27–35 层的无障碍延伸。[定理签名](NinePathPilot.lean) |
+
+共享证书以掩码位 $i$ 表示容量 $2i+1$。固定前缀可以由一组掩码覆盖整个区域。树的每个分支按 Lean 计算出的可行首长度排列。余下两条路径时，用 149 位子集和重算结果，证书无需为每一对长度存放分割。余下三条路径时，一个首长度可以附带多个掩码，Lean 核验它们所得的可达位并集覆盖全部第二长度。检查器重新计算范围、掩码分割和位集，C++ 计数及搜索剪枝不参与定理推导。现有导出模式覆盖整块可共享区域及逐例证书。完整关键域将共享子树、计数障碍和逐例回退混用的导出与重放尚未完成。
+
+在本目录用 Lean 4.19.0 和标准库即可重放已提交的证书。
 
 ```sh
-lean -s 65536 NinePathInduction.lean
+(
+  set -e
+  build=$(mktemp -d)
+  trap 'rm -rf "$build"' EXIT
+  export LEAN_PATH="$build"
+  for module in NinePathInduction NinePathPartition NinePathCertificate NinePathFinite NinePathPilotData NinePathPilot
+  do
+    lean -s 65536 -o "$build/$module.olean" "$module.lean"
+  done
+)
 ```
+
+运行 `python3 generate_pilot.py | diff - NinePathPilotData.lean` 可比较 C++ 重新导出的数据与已提交证书。实例通过 `decide +kernel` 重放。`#print axioms` 显示结论仅用到 Lean 标准公理 `propext`、`Classical.choice`、`Quot.sound` 的子集。全轮数结论仍有上表所列的两个显式命题前提。
 
 [原 Lean 文件](NinePaths.lean)另行核验五条 77 加四条 114 的分割反例，以及最短长度 78 时的有限归约。在仓库根目录执行 `python3 scripts/check_lean_supplements.py 05` 可复核原文件。

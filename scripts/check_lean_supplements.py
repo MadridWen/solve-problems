@@ -9,6 +9,10 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 ENTRIES = ("01", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13")
+NINE_PATH_MODULES = (
+    "NinePathInduction", "NinePathPartition", "NinePathCertificate",
+    "NinePathFinite", "NinePathPilotData", "NinePathPilot", "NinePaths",
+)
 
 
 def main():
@@ -32,14 +36,19 @@ def main():
         env["LEAN_PATH"] = os.pathsep.join([str(output), env["LEAN_PATH"]])
         for number in numbers:
             folder = next(ROOT.glob(number + "-*"))
-            sources = sorted(folder.glob("*.lean"))
+            if number == "05":
+                sources = [folder / f"{module}.lean" for module in NINE_PATH_MODULES]
+                lean_options = ["-s", "65536"]
+            else:
+                sources = sorted(folder.glob("*.lean"))
+                lean_options = []
             if not sources:
                 raise FileNotFoundError(f"No Lean source in {folder}")
             for source in sources:
                 module = source.stem
                 print(f"[{number}] {source.name}", flush=True)
                 subprocess.run(
-                    ["lean", f"--root={folder}", "-DwarningAsError=true",
+                    ["lean", *lean_options, f"--root={folder}", "-DwarningAsError=true",
                      "-o", str(output / (module + ".olean")), str(source)],
                     cwd=environment, env=env, check=True,
                 )

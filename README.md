@@ -15,7 +15,7 @@ A collection of proofs, computational experiments, and Lean formalizations explo
 | [02 · Avoiding words in cyclic automata](02-循环自动机的最短子集避开词/) | Greedy optimality for a cyclic shift and single-state merges |
 | [03 · Pseudopalindromic prefixes](03-伪回文前缀的字符串吸引子猜想/) | A length-36 counterexample with minimum attractor size 5 |
 | [04 · Interval covers](04-有限区间的无模2同余覆盖/) | Exact covers for every n ≥ 17 with distinct moduli ≥ 3 |
-| [05 · Nine-path forest burning](05-九路径森林燃烧猜想/) | Packing obstruction, round 36 and induction. C++ completes the finite checks for nine paths |
+| [05 · Nine-path forest burning](05-九路径森林燃烧猜想/) | Packing obstruction, induction, subset sums, and shared certificates for parts of the finite checks |
 | [06 · Two-move scoring game](06-两步长取石博弈的首次得分分歧/) | First-disagreement classification for 0 < a < b ≤ 2a |
 | [07 · Horner automata](07-Horner自动机的二进制串分离/) | Collision witnesses and shortest lengths for M = 2–6 |
 | [08 · Ternary edit codes](08-最多能选多少个相距六步的三元字符串/) | Eight-word lower bound. The upper bound uses C++ |

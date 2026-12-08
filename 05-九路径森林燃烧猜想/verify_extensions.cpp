@@ -11,6 +11,7 @@ using Count = std::uint64_t;
 
 class ExtensionCheck {
     const int rounds, target_sum, maximum;
+    const bool export_children;
     std::vector<int> costs;
     std::vector<int> bounds;
     std::array<int, path_count> parent{};
@@ -59,6 +60,11 @@ class ExtensionCheck {
                 std::cerr << '\n';
                 throw std::runtime_error("extension has no partition");
             }
+            if (export_children) {
+                std::cout << rounds + 1;
+                for (int length : child) std::cout << ' ' << length;
+                std::cout << '\n';
+            }
             ++certified;
         }
     }
@@ -77,27 +83,31 @@ class ExtensionCheck {
     }
 
 public:
-    explicit ExtensionCheck(int m)
+    explicit ExtensionCheck(int m, bool export_children)
         : rounds(m), target_sum(m * m), maximum(target_sum - (path_count - 1) * minimum_length),
+          export_children(export_children),
           costs(maximum + 1),
           bounds((maximum + 2) * (path_count + 1) * (target_sum + 1), infeasible) {}
 
     void run() {
         prepare_bounds();
         enumerate(minimum_length, path_count, target_sum, 0);
-        std::cout << rounds << ' ' << parents << ' ' << certified << ' ' << blocked << '\n';
+        if (!export_children)
+            std::cout << rounds << ' ' << parents << ' ' << certified << ' ' << blocked << '\n';
     }
 };
 }
 
 int main(int argc, char** argv) {
     try {
-        if (argc != 1 && argc != 3) throw std::invalid_argument("usage: verify_extensions [first last]");
-        const int start = argc == 3 ? std::stoi(argv[1]) : 25;
+        const bool export_children = argc == 3 && std::string(argv[1]) == "--children";
+        if (argc != 1 && argc != 3)
+            throw std::invalid_argument("usage: verify_extensions [first last | --children parent_round]");
+        const int start = argc == 3 ? std::stoi(argv[export_children ? 2 : 1]) : 25;
         const int end = argc == 3 ? std::stoi(argv[2]) : 36;
         if (start < 25 || end > 36 || start > end)
             throw std::invalid_argument("require 25 <= first <= last <= 36");
-        for (int m = start; m <= end; ++m) ExtensionCheck(m).run();
+        for (int m = start; m <= end; ++m) ExtensionCheck(m, export_children).run();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

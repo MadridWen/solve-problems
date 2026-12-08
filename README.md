@@ -28,7 +28,7 @@ A collection of proofs, computational experiments, and Lean formalizations explo
 | [15 · Central dice totals](15-掷骰子中央和的二进制整除规律/) | 2-adic valuation classification for ordered rolls of an even number of dice, for every face count |
 | [16 · Ten elementary open problems](16-十个初等数学开放问题的部分结果/) | Partial results with a scope table for all ten chapters |
 | [17 · Sierpiński fractions](17-谢尔宾斯基分数猜想的最小分母判据/) | Smallest-first-denominator criterion for n ≥ 6 with n ≡ 1 (mod 5) |
-| [18 · Squarefree numbers and powers of two](18-平方自由数与二的幂/) | Three exact modular periods and a common class of exponents avoiding the three prime squares |
+| [18 · Squarefree numbers and powers of two](18-平方自由数与二的幂/) | Order lifting at odd primes, finite residue avoidance via CRT, and the sharp exponent bound 9 for seven prime squares |
 
 </details>
 

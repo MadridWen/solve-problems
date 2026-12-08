@@ -55,4 +55,8 @@ lean -s 65536 PowerResidues.lean
 - `exactPeriods` 对任意两个自然数指数，证明其幂在模 $13^2$、$1093^2$、$3511^2$ 下相等，分别等价于指数在模 $156$、$364$、$1755$ 下相同。
 - `knownSquaresLeaveExponentClass` 对每个目标数 $a$，证明存在一整个模 13 的正指数余数类，使其中所有 $2^e$ 在上述三个模数下均和 $a$ 不同余。
 
-源码开启了警告视为错误。有限计算由 Lean 内核规约，两个定理的公理依赖仅涉及 `propext`、`Classical.choice`、`Quot.sound`。一般素数的乘法阶推导、中国剩余定理的应用、平方自由项计数及公差界见书面证明。
+原文件的有限计算由 Lean 内核规约，两个定理的公理依赖仅涉及 `propext`、`Classical.choice`、`Quot.sound`。
+
+[续研 Lean 源码](PowerResiduesFollowup.lean) 复用原文件，验证了任意奇素数的乘法阶升阶公式、有限坏余数避开、CRT 构造、短区间指数界，以及七个素数平方的最优安全指数上界 9。它也验证了从正差与足够的避开条件推出平方自由性的步骤。等差数列的平方自由项计数与公差界采用书面证明。原猜想仍开放。
+
+[中文续研报告](erdos11-followup-zh.md) 给出 Lean 4.19.0 与 Mathlib v4.19.0 的复查命令，并说明线性指数界的条件。运行 `python3 experiment.py` 可重现七素数的最优性例子、各区间上界和一千万以内奇数的筛查。

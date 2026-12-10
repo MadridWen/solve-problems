@@ -4,7 +4,7 @@
 
 Partition a regular triangular-grid hexagon of side $n$ along grid lines into three pairwise noncongruent convex polyiamonds. In units of elementary triangles, let $D_3(n)$ be the minimum of the largest area minus the smallest. For example, a hexagon of side 11 admits areas $240,243,243$. The two pentagons of area 243 have different shapes.
 
-**Result.** We give a proof of Conjecture 6.3 of Érika Roldán for all $n\ge2$. We use the structural classification and T-cut optimization from the source. The additional steps exclude all but two chord lengths and establish attainment under the noncongruence condition. The source gives finite computations and several exact infinite families. This AI-assisted proof draft has not undergone independent human review or Lean verification. [Roldán, arXiv:2612.12915v1, §§4–6](https://arxiv.org/html/2612.12915v1)
+**Result.** We give a proof of Conjecture 6.3 of Érika Roldán for all $n\ge2$. We use the structural classification and T-cut optimization from the source. The additional steps exclude all but two chord lengths and establish attainment under the noncongruence condition. The source gives finite computations and several exact infinite families. This AI-assisted proof draft awaits independent human review. The Lean verification scope for the integer optimization and coordinate geometry is given below. [Roldán, arXiv:2612.12915v1, §§4–6](https://arxiv.org/html/2612.12915v1)
 
 ![A side-11 hexagon cut into a trapezoid of area 240 and two noncongruent pentagons of area 243](hexagon-11.svg)
 
@@ -61,3 +61,33 @@ Run `python3 verify.py`. It exhausts all first chords and all second cuts of the
 ```
 
 Use `python3 verify.py --max-n 30` for a longer check.
+
+## Lean verification scope
+
+[HexagonBridge.lean](HexagonBridge.lean) treats every $n\ge2$. Its integer `d` denotes twice the area gap. The formalization computes $a=\lfloor\sqrt{3n^2}\rfloor$ and proves the enclosing square bounds.
+
+| Theorem | Scope |
+| --- | --- |
+| `HexagonBridge.realized_formula` | Three concrete, pairwise noncongruent convex grid polygons attain the formula, including the boundary cases $n=2,3$. No classification hypothesis. |
+| `HexagonBridge.small_gap_partition` | For each $n\ge2$ an admissible partition has gap at most $2a+1$. No classification hypothesis. |
+| `HexagonBridge.minimum` | Assuming the source classification and its geometric case bounds, every admissible partition has gap at least the proposed value. Together with attainment this gives the exact minimum. |
+
+[HexagonModel.lean](HexagonModel.lean) defines `Feasible` directly from three polygons. Each piece is the intersection of three closed axial strips, with every corner listed once and successive corners on a common supporting line. The polygons must cover every elementary triangle of the hexagon exactly once and no others. Their areas come from the shoelace sums of their vertices. The theorem `cell_iff_vertices` proves that, for these integral strips, testing the centroid of a unit triangle is equivalent to testing all three of its vertices.
+
+[HexagonCongruence.lean](HexagonCongruence.lean) compares complete undirected edge multisets under translations, 60-degree rotations and reflections. The correspondence with the usual Euclidean formulation uses two elementary geometric facts. A convex triangular-grid polygon is the intersection of its supporting strips in the three grid directions. An isometry taking one grid edge to another permutes the six unit directions, and matching one vertex fixes a lattice translation. This identification of the Euclidean objects with the coordinate model is explained on paper.
+
+The [T-cut witnesses](HexagonBridgeT.lean) and [parallel-chord witness](HexagonBridgeParallel.lean) verify ordered corners, exact coverage of unit triangles, pairwise noncongruence and shoelace area within this model. The underlying integer optimization and coordinate identities are in [Hexagon.lean](Hexagon.lean), [HexagonGeometry.lean](HexagonGeometry.lean) and [HexagonParallel.lean](HexagonParallel.lean).
+
+One premise in `minimum` remains external to Lean: `∀ d, Feasible n d → CutCase n d`. It packages the source's Theorem 1 classification, the Y and large-cap bounds, the small-cap deviation bound, the lower bound for a fixed T-cut length, and the area and distinct-length conditions for two full chords. The paper proof above cites these results. The coordinate constructions discharge all candidate-attainment requirements. The final optimality and unconditional witness theorems' `#print axioms` output lists only Lean's core `propext`, `Classical.choice` and `Quot.sound`.
+
+Run from this directory with Lean 4.19.0:
+
+```sh
+obj_dir="$(mktemp -d)"
+export LEAN_PATH="$obj_dir"
+for module in HexagonGeometry Hexagon HexagonParallel HexagonCongruence HexagonModel HexagonBridgeT HexagonBridgeParallel HexagonBridge; do
+  lean -DwarningAsError=true -o "$obj_dir/$module.olean" "$module.lean" || exit 1
+done
+```
+
+From the repository root, run `python3 scripts/lean_19_23/check.py` to rebuild the full batch in dependency order, replay its declarations and audit theorem dependencies. [Verification script](../scripts/lean_19_23/check.py)

@@ -70,8 +70,29 @@ $$
 
 $q^t$ 的系数就是恰有 $t$ 个交点的等价类数。例如 $P_2(q)=3q^2+q^4$，宽度 12 时有三种铺法各有两个交点，余下一种有四个。
 
+## Lean 验证了哪些计数
+
+在本目录使用 Lean 4.19.0 运行 `lean SevenRows.lean`。这个文件仅导入标准库。它把一个词从两头向中间读，并证明这种写法与普通的三元字母列表一一对应。左右反射对应列表逆序，上下反射对应逐字交换上块和下块。[SevenRows.lean](SevenRows.lean)
+
+`word_multiplicity` 证明求和时每个指定长度的词恰好出现一次。`unique_representative` 证明每个对称类恰有一个最小编码代表。`fixed_counts` 给出任意长度下四个对称各自的不动词数。`orbit_count_by_length` 通过直接双重计数证明，代表数等于本页开头的闭式。
+
+`generating_function_coefficients` 验证初值 $1,2,4,10$ 和对每个 $k\ge0$ 成立的递推 $a_{k+4}+12a_{k+1}=4a_{k+3}+9a_k$。逐项乘以分母 $1-4x+12x^3-9x^4$ 后，前四项留下 $1-2x-4x^2+6x^3$，更高次系数由递推相消。这正是公式（60）的系数形式。上文关于四砖交点的加权计数由纸面证明和独立棋盘枚举支持。
+
+[SevenRowBoards.lean](SevenRowBoards.lean) 把上述词计数接到逐列放砖的棋盘模型。第 19 题共用的 [ColumnTilings.lean](../19-六行棋盘上的长方砖与四砖交点/ColumnTilings.lean) 证明每块合法七行棋盘唯一分解成宽 6 的块。这里的 `board_coordinate_reflections` 直接检查每块砖的左上角坐标。宽度为 $W$ 的棋盘中，宽 $b$、高 $h$ 的砖在左右或上下反射后，其起点 $(X,Y)$ 分别变为 $(W-X-b,Y)$ 或 $(X,7-Y-h)$。文件还核验每种块的砖都止于块内。`seven_row_board_orbits` 随后证明固定宽度的每个合法棋盘恰计一次，每个反射等价类恰选一个代表，并给出上面的闭式。`geometric_generating_function_coefficients` 对棋盘等价类数核验公式（60）的初值与递推。宽度不是 6 的倍数时，`legal_width` 排除所有铺法。
+
+要复核这两个模块间的依赖，在本目录运行以下命令。编译产物放在临时目录中。
+
+```sh
+out=$(mktemp -d)
+(cd ../19-六行棋盘上的长方砖与四砖交点 && lean -o "$out/ColumnTilings.olean" ColumnTilings.lean)
+lean -o "$out/SevenRows.olean" SevenRows.lean
+LEAN_PATH="$out" lean SevenRowBoards.lean
+```
+
 ## 独立复算和文献范围
 
 运行 `python3 verify.py`。脚本从左边第一个空格尝试两种方向的砖，直接生成格子上的完整铺法，再按矩形坐标做对称去重。四砖交点由每个格点上的砖角数算出。它逐一检验宽度 0 至 36 的铺法总数与全部交点分布。
 
 原文把公式（60）列为猜想。2026-12-10 按题号、七行棋盘、等价类数列及公式检索时，找到了带方向计数和三元词计数的既有来源。另有一篇关于五行棋盘的文章处理同一原文的猜想 25–30。本笔记给出七行情形的完整论证，不主张首证。证明由 AI 辅助整理，尚待独立人工审阅。[五行情形的文章](https://aixiv.online/abs/2612.02231)
+
+从仓库根目录运行 `python3 scripts/lean_19_23/check.py` 可按依赖顺序编译本批全部证明，并重放、审计内核声明。 [统一复核脚本](../scripts/lean_19_23/check.py)

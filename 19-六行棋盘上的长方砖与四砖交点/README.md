@@ -60,10 +60,76 @@ $$ G(z,1)=\frac12\left(\frac1{1-z^2-z^3}+\frac{1+z^2+z^3}{1-z^4-z^6}\right)-z^6.
 
 ## 复核
 
+[SixRows.lean](SixRows.lean) 在 Lean 4.19.0 中使用整数多项式表示宽度变量 $z$，再记录交点变量 $u$ 的零至二次系数。它从本文给出的 $W,P,G$ 代数表达式出发，将提取的系数乘回分母，并以多项式恒等式核验猜想 21、22、32、33，以及猜想 31 修正后的总数公式。五个等式覆盖所有宽度。后续模块还从逐列放砖规则推导块词分解、回文结构与正方形的旋转修正。在本目录运行以下命令即可复核代数证明和公理清单，无需 Mathlib。
+
+```sh
+lean SixRows.lean
+```
+
 [verify.py](verify.py) 用 SymPy 精确核对五个有理函数恒等式。此外，它在 $0\le n\le24$ 的每块棋盘上直接放砖，按四个相邻格子的砖号统计交点，再通过格子坐标的旋转和镜像去重，独立核对总数及恰好有一、两个交点的计数。安装 Python 3 和 SymPy 后在本目录运行：
 
 ```sh
 python3 verify.py
 ```
 
+### 从放砖规则到块词
+
+[ColumnTilings.lean](ColumnTilings.lean) 的 `Places` 从上到下检查一列。已被左侧长方砖占用的格子只能延续原砖，空闲处可以开始一块高 2 宽 3 或高 3 宽 2 的砖。转移记住每行还会被占用多少列，最后一列之后必须全部归零。`six_row_factorization` 和 `seven_row_factorization` 分别证明每个合法棋盘都有唯一的二元或三元块词表示，覆盖任意宽度。
+
+[SixRowBoards.lean](SixRowBoards.lean) 从每块新砖的高度及起始列读取四个角的坐标。在每条竖直格线上依次清点砖角，恰有四角重合就计为一个四砖交点。`board_crossings` 对任意块词证明，这与给相邻 $AA$ 加 1、相邻 $BB$ 加 2 得到的数相等。`boards_spec` 和 `boards_nodup` 证明了各宽度的合法棋盘全部出现且恰出现一次。`one_crossing`、`two_crossings` 把式（47）、（48）直接写成这些棋盘计数的系数递推。
+
+### 从实际块词直接核验式（47）和（48）
+
+[SixRowWords.lean](SixRowWords.lean) 独立定义了宽度为 $n$ 的所有 $A,B$ 块词。Lean 证明一个词出现在清单中当且仅当它的宽度恰为 $n$，并证明清单没有重复。程序按相邻字母计算 $AA$ 和 $BB$ 的交点数。令 $N_t(n)$ 为其中恰有 $t$ 个交点的词数，负下标的词数取零。从首字母的两种选择出发，`conjecture21_from_words` 和 `conjecture22_from_words` 对每个 $n\ge0$ 证明
+
+$$
+\begin{aligned}
+N_1(n)-2N_1(n-5)+N_1(n-10)&=[z^n]\,z^4(1+z^3)^2,\\
+N_2(n)-3N_2(n-5)+3N_2(n-10)-N_2(n-15)
+&=[z^n]\,z^6(2+2z^2+2z^3+z^4-z^5+z^6-2z^7-z^9).
+\end{aligned}
+$$
+
+这正是把式（47）、（48）的分母乘回去后逐项比较的结果。证明通过递推覆盖全部宽度，小宽度的初值由 Lean 内核直接核算。在本目录运行 `lean SixRowWords.lean` 可复核。
+
+### 回文的中缝与反读去重
+
+[SixRowPal.lean](SixRowPal.lean) 证明每个回文块词唯一写成 $h\,c\,h^{\mathrm{rev}}$，其中中央 $c$ 为空或恰有一个块。其宽度等于半词宽度的两倍加中央块宽度；其交点数等于半词交点数的两倍加中间的额外贡献。`mirror_score` 与 `center_table` 给出上文表格的六个中缝权重，包括没有中央块时两半直接接触的情形。`reversal_orbits` 在每个固定宽度、固定交点数内证明，反读代表的数量乘二等于词数加回文词数。可用以下命令在临时目录编译依赖并复核。
+
+```sh
+build_dir=$(mktemp -d)
+lean -DwarningAsError=true -o "$build_dir/SixRowWords.olean" SixRowWords.lean
+LEAN_PATH="$build_dir" lean -DwarningAsError=true SixRowPal.lean
+```
+
+### 对实际棋盘去重与正方形例外
+
+`SixRowOrbits.classBoards` 直接列出给定宽度、给定交点数下的棋盘代表。每个代表都是一份逐列摆砖记录。`one_per_board_orbit` 证明每个合法棋盘在清单里恰有一个同类代表。`reflect_anchor` 验证每一块砖镜像后的坐标。宽度为 6 时只有 $AAA$ 和 $BB$ 两个带方向的棋盘，它们各有两个四砖交点。`square_quarter_turn` 对每个可能的砖角坐标验证，旋转 $90^\circ$ 将这两种铺法互换。[SixRowOrbits.lean](SixRowOrbits.lean)
+
+设 $C_t(n)$ 为棋盘的全等类数，$N_t(n)$ 为带方向的铺法数，$P_t(n)$ 为回文块词数。`classes_twice` 对所有宽度和交点数证明
+
+$$
+2C_t(n)=N_t(n)+P_t(n)-2\,\mathbf 1_{\{n=6,\ t=2\}}.
+$$
+
+[SixRowCounts.lean](SixRowCounts.lean) 把校正后的式（57）直接证明到每个宽度的棋盘全等类数。它构造全部回文词的无重复清单，证明宽度至少 6 时可以剥掉两端的 $AA$ 或 $BB$，得到宽度分别减 4 或减 6 的回文。把这个递推与全部词的递推、正方形的旋转修正合并，`corrected57_from_boards` 逐项给出分母 $(1-z^2-z^3)(1-z^4-z^6)$ 乘以生成函数后的系数。常数项恰为 1。所数清单与此前按交点数分别列出的棋盘代表的并集完全一致。
+
+### 由棋盘全等类逐项证明式（58）、（59）
+
+[SixRowPalCounts.lean](SixRowPalCounts.lean) 从真实回文清单的两端剥离相同砖块，证明了交点数为一时步长 10 的周期关系、交点数为二时步长 10 的二阶差分关系。[SixRowCrossingClasses.lean](SixRowCrossingClasses.lean) 将它们与有向铺法递推及正方形修正合并。令 $C_t(z)=\sum_{n\ge0} C_t(n)z^n$。Lean 中的 `conjecture32_from_boards` 和 `conjecture33_from_boards` 对**全部宽度**分别证明
+
+$$
+\begin{aligned}
+(1+z^5)(1-z^5)^2 C_1(z) &= z^4+z^7+z^{10}+z^{12},\\
+(1+z^5)(1-z^5)^3 C_2(z) &= z^6+z^8+z^9+z^{10}+z^{11}+z^{12}+z^{14}
+-z^{15}-z^{18}-2z^{21}+z^{26}.
+\end{aligned}
+$$
+
+`polynomial_certificates` 核对这两条式子的分子、分母与原文完全一致。式（59）的证明先乘以 $1+z^5$ 以适用回文的二阶差分，再用较小宽度的系数等式递推消去该因子。所需的小宽度初值由内核直接计算棋盘代表清单得到。
+
+[SixRowPalCounts.lean](SixRowPalCounts.lean) 保留每个回文的交点数。非空回文两端同时补 $A$ 或同时补 $B$，交点的增量由中间回文的首块确定。由此对全部 $n\ge8$ 证明 $P_1(n+10)=P_1(n)$ 与 $P_2(n+20)-2P_2(n+10)+P_2(n)=0$。这给出了将回文计数代入上述棋盘计数恒等式时需要的两个递推。
+
 本笔记由 AI 辅助完成，尚未经过独立人工审阅。检索时也查到同一篇论文中关于五行棋盘的猜想 25–30 已有公开证明。[五行情形的文献](https://aixiv.online/problems/mathars-conjectures-25-30-on-2-3-tilings-of-5-n-rectangles)
+
+从仓库根目录运行 `python3 scripts/lean_19_23/check.py` 可按依赖顺序编译本批全部证明，并重放、审计内核声明。 [统一复核脚本](../scripts/lean_19_23/check.py)

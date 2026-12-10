@@ -4,7 +4,7 @@
 
 在三角网格上，沿网格线把边长为整数 $n$ 的正六边形分成三块。每块都必须凸，任意两块不能全等。用小三角形的个数计面积，记最大面积减最小面积的最优值为 $D_3(n)$。例如 $n=11$ 时可以分成面积为 $240,243,243$ 的三块，两个面积为 243 的五边形形状不同，面积差为 3。
 
-**结果。** 下文给出 Érika Roldán 的猜想 6.3 对全部 $n\ge2$ 的证明草稿。证明引用原文的几何分类和面积公式，并补上原文在猜想后提出的两步，即排除其他弦长，以及处理最优切割中的全等问题。原文已给出若干无穷族及有限范围的计算。这份 AI 辅助证明尚未经独立人工审阅，也未用 Lean 形式化。[原文 arXiv:2612.12915v1，第 4–6 节](https://arxiv.org/html/2612.12915v1)
+**结果。** 下文给出 Érika Roldán 的猜想 6.3 对全部 $n\ge2$ 的证明草稿。证明引用原文的几何分类和面积公式，并补上原文在猜想后提出的两步，即排除其他弦长，以及处理最优切割中的全等问题。原文已给出若干无穷族及有限范围的计算。这份 AI 辅助证明尚未经独立人工审阅。Lean 已核验候选切割的可达性、普适上界和基于原文分类的最优性归约，下文列出完整的核验范围。[原文 arXiv:2612.12915v1，第 4–6 节](https://arxiv.org/html/2612.12915v1)
 
 ![边长 11 的三角网格正六边形被切成一个面积 240 的梯形和两个面积均为 243 的不全等五边形](hexagon-11.svg)
 
@@ -66,3 +66,33 @@ $$
 ```
 
 可用 `python3 verify.py --max-n 30` 改变范围。全体 $n$ 的结论来自上面的不等式和构造。
+
+## Lean 核验范围
+
+[HexagonBridge.lean](HexagonBridge.lean) 的定理对每个 $n\ge2$ 成立。形式化中 `d` 是面积差的两倍，以便全程使用整数。$a=\lfloor\sqrt{3n^2}\rfloor$ 在 Lean 内计算，并有取整正确性的证明。
+
+| 定理 | 核验范围 |
+| --- | --- |
+| `HexagonBridge.realized_formula` | 猜想公式的值可由三个具体的、两两不全等的凸网格多边形达到，包含 $n=2,3$ 的边界构造。无需分类前提。 |
+| `HexagonBridge.small_gap_partition` | 对每个 $n\ge2$，确实存在面积差至多为 $2a+1$ 的合法切割。无需分类前提。 |
+| `HexagonBridge.minimum` | 在原文切割分类及分情况几何下界成立的前提下，对每个合法切割给出最优性下界，因而公式取到最小值。 |
+
+[HexagonModel.lean](HexagonModel.lean) 中的 `Feasible` 直接定义合法切割。每块是三个方向的闭条带之交，顶点列必须恰好按边界相连且不重复地列出所有角点。三块必须恰好覆盖六边形的每个单位三角形，实际面积由顶点的鞋带公式给出。定理 `cell_iff_vertices` 证明，对这些整数条带，用重心检验单位三角形的归属，等价于检验三个顶点都属于该区域。
+
+[HexagonCongruence.lean](HexagonCongruence.lean) 用平移、60° 旋转和反射比较整组无向边。此模型与原题的几何对应基于两条初等事实：凸三角格多边形由三个网格方向的支撑边界确定，平面全等变换若将一条网格边映到网格边，就将全部六个网格方向置换；再固定一个顶点，其平移也是格向量。这一从通常欧氏表述到整数坐标模型的识别在正文中解释。
+
+[两个 T 形构造](HexagonBridgeT.lean)和[平行双弦构造](HexagonBridgeParallel.lean)分别给出了模型中的合法切割。两者都核验了顶点顺序、单位三角形的恰好一次覆盖、两两不全等及鞋带面积。整数优化与几何计算见 [Hexagon.lean](Hexagon.lean)、[HexagonGeometry.lean](HexagonGeometry.lean) 和 [HexagonParallel.lean](HexagonParallel.lean)。
+
+最终的 `minimum` 只余一个未在 Lean 内推出的前提 `∀ d, Feasible n d → CutCase n d`。它包含原论文定理 1 的切割分类、Y 形与大弦块的下界、小弦块偏差的下界、固定弦长的 T 形下界，以及两条贯穿弦时的面积及弦长条件。这些来源在上述纸面证明中列出。三个候选方案的可达性均已从坐标证明。最终定理与无条件的构造定理的 `#print axioms` 输出只列出 Lean 核心的 `propext`、`Classical.choice` 和 `Quot.sound`。
+
+在本目录用 Lean 4.19.0 构建全部八个模块：
+
+```sh
+obj_dir="$(mktemp -d)"
+export LEAN_PATH="$obj_dir"
+for module in HexagonGeometry Hexagon HexagonParallel HexagonCongruence HexagonModel HexagonBridgeT HexagonBridgeParallel HexagonBridge; do
+  lean -DwarningAsError=true -o "$obj_dir/$module.olean" "$module.lean" || exit 1
+done
+```
+
+从仓库根目录运行 `python3 scripts/lean_19_23/check.py` 可按依赖顺序编译本批全部证明，并重放、审计内核声明。 [统一复核脚本](../scripts/lean_19_23/check.py)

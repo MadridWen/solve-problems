@@ -34,15 +34,19 @@ A collection of proofs, computational experiments, and Lean formalizations explo
 
 ## Problems 19–23
 
-| Problem | Result and verification |
+| Problem | Lean verification scope |
 | --- | --- |
-| [19 · Four-tile crossings on six-row boards](19-六行棋盘上的长方砖与四砖交点/) | Derives Mathar’s Conjectures 21, 22, 32 and 33 and corrects the constant term of Conjecture 31. Symbolic identities and direct geometric enumeration. |
-| [20 · Rectangular tiles on seven-row boards](20-七行棋盘上的长方砖铺法/) | Proves Conjecture 34 for every width and counts by crossing number. Independent enumeration for widths 0–36. |
-| [21 · Cutting a regular hexagon into three pieces](21-正六边形分成三块的最小面积差/README-en.md) | Proof of Roldán’s Conjecture 6.3 for all side lengths in its domain, with a uniform bound and exact polygon enumeration for small sizes. |
-| [22 · Odd greedy Egyptian fractions](22-奇分母贪心猜想的三项展开/README-en.md) | A criterion and density for termination in exactly three steps at fixed odd numerator. Checked on 121,629 inputs. General termination remains open. |
-| [23 · Eventual Node-Kayles periods on trees](23-树上Node-Kayles博弈的最终周期/README-en.md) | Attaching a path at the root gives least eventual period 34 for 2,278 rooted trees. The sharp common onset is 500. The general conjecture remains open. |
+| [19 · Four-tile crossings on six-row boards](19-六行棋盘上的长方砖与四砖交点/) | From geometric placements and crossing counts to every coefficient of Mathar’s Conjectures 21, 22, 32, 33 and the corrected total in Conjecture 31. |
+| [20 · Rectangular tiles on seven-row boards](20-七行棋盘上的长方砖铺法/) | From individual tile placements to orbit representatives, the all-width closed formula and the coefficient recurrence of Mathar’s Conjecture 34. The refinement by crossing number has a written proof and Python checks. |
+| [21 · Cutting a regular hexagon into three pieces](21-正六边形分成三块的最小面积差/README-en.md) | Constructs legal triples with the conjectured gap for every integer side length $n\ge2$, and proves a uniform upper bound. Exact minimality assumes the paper’s classification and lower bounds for arbitrary cuts. |
+| [22 · Odd greedy Egyptian fractions](22-奇分母贪心猜想的三项展开/README-en.md) | Three-step congruence for reduced odd numerators greater than one, fixed-horizon periodicity, and relative density $7/10$ for numerator three. General termination remains open. |
+| [23 · Eventual Node-Kayles periods on trees](23-树上Node-Kayles博弈的最终周期/README-en.md) | Path mex recurrence at every length, least period 34 and sharp onsets 47 and 308 for two explicit cores, and the finite-window induction. The full enumeration of 2,278 rooted trees uses Python. |
 
-Each entry includes a proof and a Python verifier. Entry 19 also uses SymPy. Entries 19–23 have not been formalized in Lean.
+With Lean 4.19.0 (or elan) and Python 3, run the following command from the repository root. It rebuilds the proof modules, replays their declarations in a fresh kernel environment and checks the axiom dependencies of each theorem. Each chapter also contains the original Python verifier. Entry 19’s Python verifier uses SymPy.
+
+```sh
+python3 scripts/lean_19_23/check.py
+```
 
 ## Lean verification
 

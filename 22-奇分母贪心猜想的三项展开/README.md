@@ -77,8 +77,28 @@ $$
 
 固定步数的周期给出了有限判定。它也说明了这条路线的困难：即使分子相同，也没有统一的终止步数。Pihko 对每个固定 $u>1$ 和大于 $u$ 的奇素数 $p$ 都构造了既约分子轨迹 $u,u+1,\ldots,p-1,1$，故真正会终止的轨迹也可任意长。[Pihko，2010，推论 3.6](https://www.fq.math.ca/Papers1/48-3/Pihko.pdf)
 
+## Lean 核验范围
+
+在本目录使用 Lean 4.19.0 运行 `lean -DwarningAsError=true OddGreedy.lean`。源码只依赖 Lean 自带的 Std 库，定义了每一步选出的奇分母、未约分的余数，以及返回准确终止步数的有限步运行。[Lean 源码](OddGreedy.lean)
+
+| 定理 | 核验范围 |
+| --- | --- |
+| `firstDen_spec`、`step_identity` | 所选分母是满足 $b\le ux$ 的最小正奇数；$ux=b+r$，因此作差后的分数确为 $r/(bx)$。 |
+| `reduced_three_steps` | 对与奇数 $b$ 互素的任意奇数 $a>1$，按实际规则算出 $r,y,s$ 后，恰好三步终止等价于 $s\mid ry^2$，前两步均不会提前结束。 |
+| `squareGenerator_spec`、`reduced_quadratic_test` | 对任意 $r,s$ 构造 $h$ 并证明 $s\mid rt^2\iff h\mid t$。因此，对与奇数 $b$ 互素的任意奇数 $a>1$，程序给出 $x,r,s,h$，核验恰好三步终止与上文二次同余式等价。 |
+| `numerator_three_mod_thirty`、`numerator_three_class_counts` | 对每个与 3 互素的正奇数 $b$，$3/b$ 恰三步终止等价于 $b$ 模 30 属于 $1,5,7,11,13,19,25$。Lean 同时核验每 30 个整数中的 10 个可用类和 7 个成功类，因此相对密度为 $7/10$。 |
+| `period_pos`、`fixed_horizon_period` | 对每个正分子和任意深度 $k$，正文定义的 $M(u,k)>0$。两个分母对它同余时，前 $k$ 步内的终止时间完全相同，或者两者均未终止。 |
+
+正文用素因数分解计算 $h$。Lean 使用一个等价的有限算法：对 $s>0$，从 $s$ 开始，逐个与满足 $s\mid rt^2$ 的 $1\le t\le s$ 取最大公约数。两个解的最大公约数仍是解，因为 $\gcd(rx^2,ry^2)=r\gcd(x,y)^2$；对任意更大的解 $t$，$\gcd(s,t)$ 在已检查的范围内且仍是解。故得到的正数 $h$ 整除每个解，自身也是解。这一性质唯一确定 $h$，两种计算给出同一整数。
+
+自然密度的计数证明及例表分别见正文和 Python 程序。Lean 文件末尾会打印主要定理的公理依赖，本次检查只出现 `propext`、`Classical.choice` 和 `Quot.sound`。
+
+[OddDensity.lean](OddDensity.lean) 的 `relative_density` 直接核验分子为 3 的极限。令 $E(N)$ 为 $4\le b<4+N$ 中的既约奇分母数，$S(N)$ 为其中实际运行恰三步终止的个数。定理给出显式阈值：对每个正整数 $m$ 和每个 $N\ge30m$，都有 $E(N)>0$ 且 $|S(N)/E(N)-7/10|<1/m$。Lean 使用把分母乘回去的整数不等式。该证明将每个宽度拆成完整周期和不足 30 个分母的尾段，一并控制尾段误差。
+
 ## 复核和已有研究
 
 在本目录运行 `python3 verify.py`。程序枚举上述小模数方程的全部根，以有理数加总得到密度。它还用独立的 `fractions.Fraction` 贪心实现逐项核对，对 $a=3,5,\ldots,31$，$a<b\le20001$ 的全部 121629 个既约奇分母输入，两种判定完全相同。密度的全称结论依赖前面的同余证明，有限对照用来检查实现。[核验代码](verify.py)
 
 Louwsma–Martino 已分类固定分子的两项展开，早期预印本也研究了给定若干初始分母的固定长度展开。Eppstein 在 1997 年已记录用模运算追踪分子的做法，并给出若干 $3/b$ 的同余分支。近期公开的计算笔记也使用模运算重放已知轨迹。这里的二次同余式按固定分子遍历所有三项分支，周期定理给出不依赖特定轨迹的充分模数。本文不主张文献首创。[期刊论文](https://math.colgate.edu/~integers/z46/z46.pdf) · [预印本](https://arxiv.org/abs/2309.07280) · [Eppstein 通信记录](https://ics.uci.edu/~eppstein/numth/egypt/3-179.html) · [近期计算笔记](https://gist.github.com/3blanketdog/de0f04e8fb7a5ce4d8e7a8ad4a82cd67)
+
+从仓库根目录运行 `python3 scripts/lean_19_23/check.py` 可按依赖顺序编译本批全部证明，并重放、审计内核声明。 [统一复核脚本](../scripts/lean_19_23/check.py)

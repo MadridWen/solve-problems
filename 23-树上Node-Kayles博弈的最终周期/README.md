@@ -43,8 +43,26 @@ python3 verify.py
 
 程序输出不规则核心的统计及起点 500 的见证，并逐行打印 16 组规则核心的最早起点及其前一项的反例。另用直接对顶点集合的位掩码做 mex 搜索，核对 340 个至多 13 个顶点的局面。这条复核路径直接尝试全图的每个合法落子。
 
+## Lean 形式化的范围
+
+[NodeKayles.lean](NodeKayles.lean) 采用 Lean 4.19.0 标准库。可在本目录运行
+
+```sh
+build=$(mktemp -d)
+lean -o "$build/NodeKayles.olean" NodeKayles.lean
+LEAN_PATH="$build" lean NodeKaylesFork.lean
+```
+
+- `path_rule` 与 `path_unique` 证明普通路径的完整数列。Lean 内核核对长度 0 至 173 的 mex 方程，再用路径切分递推推广到任意长度。
+- `unary_least` 与 `unary_first_index` 验证了表中的第一个代表 $(1,1,1,1)$。它有 $h+5$ 个顶点，最小最终周期为 34，最早起点为 47。叶子配对引理在纸面证明中将这一代表推广至 $(1,1,1,d)$ 的全部正奇数 $d$。
+- [NodeKaylesFork.lean](NodeKaylesFork.lean) 处理真正有三岔的代表 $(1,1,1,2)$。树由两片叶子、一个中心和一条长臂构成。`closed_neighborhood` 在整数坐标图上验证每种落子以后保留的全部顶点和边。对分开的分量使用标准 Sprague–Grundy 异或定理后，`game_rule` 和 `unique` 核验该递推的唯一解。以报告中的 $h$ 计，`least_period` 和 `first_index` 证明最小最终周期恰为 34，最早起点恰为 308。
+- `finite_window_from_rules` 对所有满足上述合法走法递推式的核心状态给出归纳证明。每个状态的 88 项比较一旦成立，所有后续路径长度的周期等式都成立。证明包含内部切分的双向匹配，以及保留根的走法转入较小状态的归纳。
+- 核心树的图编码与走法的对应、2,278 个核心的枚举以及 200,464 个具体窗口等式由上面的数学说明和 Python 程序承担。除上述普通路径和三岔树族外，Lean 的一般定理仍以对应的走法递推和窗口等式为前提。
+
 ## 相关工作
 
 Scott Schubr 的手稿报告了树高至多二的核心、若干三层后缀以及三条等长臂的结果。上表中前导分支数等于 1 的一些情形可通过平移路径长度与较浅核心联系。本研究记录这一组四层后缀的明确核验与精确起点，不主张所有子情形的优先权。[三条等长臂和树的路径延伸](https://research.luminaryoddities.org/all-research?edition=1&paper=node-kayles-three-equal-arms-period-34-rooted-tree-extensions) · [三层后缀的延伸结果](https://research.luminaryoddities.org/all-research?edition=2&paper=ordered-gaps-and-period-34-in-node-kayles-on-rooted-trees)
 
 本文为 AI 辅助的计算机证明，尚未经独立人工审阅。证明依赖引用的定理及本目录的整数计算。
+
+从仓库根目录运行 `python3 scripts/lean_19_23/check.py` 可按依赖顺序编译本批全部证明，并重放、审计内核声明。 [统一复核脚本](../scripts/lean_19_23/check.py)

@@ -52,3 +52,23 @@ Induct on $k$. At $k=0$ the assertion is vacuous. At a positive depth, $M(u,k)$ 
 There is no uniform bound on the length even at a fixed numerator $u>1$. Pihko constructs terminating reduced-numerator trajectories $u,u+1,\ldots,p-1,1$ for every odd prime $p>u$. Earlier work also tracks greedy trajectories by modular computations. We make no priority claim for the methods used here. [Pihko (2010), Corollary 3.6](https://www.fq.math.ca/Papers1/48-3/Pihko.pdf) · [Eppstein's correspondence](https://ics.uci.edu/~eppstein/numth/egypt/3-179.html) · [Louwsma and Martino's preprint](https://arxiv.org/abs/2309.07280) · [Recent modular implementation](https://gist.github.com/3blanketdog/de0f04e8fb7a5ce4d8e7a8ad4a82cd67)
 
 Run `python3 verify.py` to enumerate the roots, compute exact densities, and independently compare the criterion with direct rational greedy subtraction for all 121,629 reduced fractions with odd $3\le a\le31$ and odd $a<b\le20001$. [Verification code](verify.py)
+
+## Lean verification
+
+Run `lean -DwarningAsError=true OddGreedy.lean` in this directory with Lean 4.19.0. The file uses the bundled Std library. It defines the actual odd denominator selection, the unreduced remainder, and a bounded run returning its exact stopping step. [Lean source](OddGreedy.lean)
+
+| Theorem | Scope |
+| --- | --- |
+| `firstDen_spec`, `step_identity` | The selected positive odd denominator $x$ is the least one with $b\le ux$. The identity $ux=b+r$ clears denominators in the subtraction giving $r/(bx)$. |
+| `reduced_three_steps` | For every odd $a>1$ coprime to odd $b$, the first two remainders are positive. With $r,y,s$ computed by the algorithm, the run stops at step three exactly when $s\mid ry^2$. |
+| `squareGenerator_spec`, `reduced_quadratic_test` | For every $r,s$, Lean constructs $h$ satisfying $s\mid rt^2\iff h\mid t$. For every odd $a>1$ coprime to odd $b$, the resulting quadratic congruence is equivalent to the actual run stopping at step three. |
+| `numerator_three_mod_thirty`, `numerator_three_class_counts` | For all positive odd $b$ coprime to 3, the run on $3/b$ stops in exactly three steps precisely in the seven stated residue classes modulo 30. Lean also checks the counts 7 and 10 in one full period, giving relative density $7/10$. |
+| `period_pos`, `fixed_horizon_period` | The stated $M(u,k)$ is positive at every positive numerator and every depth. Congruent starting denominators give equal bounded runs, including the exact stopping step when one exists. |
+
+The proof above computes $h$ by prime factorization. Lean uses an equivalent finite procedure. For $s>0$, start at $s$ and take the gcd with each $1\le t\le s$ for which $s\mid rt^2$. The identity $\gcd(rx^2,ry^2)=r\gcd(x,y)^2$ makes the gcd of two solutions another solution. For any larger solution $t$, the tested range contains the solution $\gcd(s,t)$. Consequently the computed positive $h$ divides every solution and is itself a solution. This property uniquely determines the integer obtained by either method.
+
+The density argument and numerical table are covered by the written proof and Python calculation. The Lean file prints the axioms of its main theorems. The run reported only `propext`, `Classical.choice`, and `Quot.sound`.
+
+[OddDensity.lean](OddDensity.lean) proves the limit for numerator 3. Let $E(N)$ count eligible denominators in $4\le b<4+N$, and $S(N)$ count runs terminating at exactly three terms. For every positive $m$ and every $N\ge30m$, `relative_density` proves $E(N)>0$ and $|S(N)/E(N)-7/10|<1/m$, using the equivalent inequality after clearing denominators.
+
+From the repository root, run `python3 scripts/lean_19_23/check.py` to rebuild the full batch in dependency order, replay its declarations and audit theorem dependencies. [Verification script](../scripts/lean_19_23/check.py)

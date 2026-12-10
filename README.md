@@ -7,7 +7,7 @@ A collection of proofs, computational experiments, and Lean formalizations explo
 **All proofs were developed with AI assistance and have not been reviewed by a human. They are provided for reference only.**
 
 <details>
-<summary>Browse all 18 entries and their Lean verification scope</summary>
+<summary>Browse entries 01–18 and their Lean verification scope</summary>
 
 | Problem | What Lean verifies |
 | --- | --- |
@@ -31,6 +31,18 @@ A collection of proofs, computational experiments, and Lean formalizations explo
 | [18 · Squarefree numbers and powers of two](18-平方自由数与二的幂/) | Order lifting at odd primes, finite residue avoidance via CRT, and the sharp exponent bound 9 for seven prime squares |
 
 </details>
+
+## Problems 19–23
+
+| Problem | Result and verification |
+| --- | --- |
+| [19 · Four-tile crossings on six-row boards](19-六行棋盘上的长方砖与四砖交点/) | Derives Mathar’s Conjectures 21, 22, 32 and 33 and corrects the constant term of Conjecture 31. Symbolic identities and direct geometric enumeration. |
+| [20 · Rectangular tiles on seven-row boards](20-七行棋盘上的长方砖铺法/) | Proves Conjecture 34 for every width and counts by crossing number. Independent enumeration for widths 0–36. |
+| [21 · Cutting a regular hexagon into three pieces](21-正六边形分成三块的最小面积差/README-en.md) | Proof of Roldán’s Conjecture 6.3 for all side lengths in its domain, with a uniform bound and exact polygon enumeration for small sizes. |
+| [22 · Odd greedy Egyptian fractions](22-奇分母贪心猜想的三项展开/README-en.md) | A criterion and density for termination in exactly three steps at fixed odd numerator. Checked on 121,629 inputs. General termination remains open. |
+| [23 · Eventual Node-Kayles periods on trees](23-树上Node-Kayles博弈的最终周期/README-en.md) | Attaching a path at the root gives least eventual period 34 for 2,278 rooted trees. The sharp common onset is 500. The general conjecture remains open. |
+
+Each entry includes a proof and a Python verifier. Entry 19 also uses SymPy. Entries 19–23 have not been formalized in Lean.
 
 ## Lean verification
 

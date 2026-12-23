@@ -48,6 +48,10 @@ With Lean 4.19.0 (or elan) and Python 3, run the following command from the repo
 python3 scripts/lean_19_23/check.py
 ```
 
+## Problem 24
+
+[Faults in both directions on strips of height twice the bar length](24-双倍砖长棋盘的横竖贯通缝/README-en.md) · Minimum width, equality cases and joint counts. Written proof and Python checks on 114 board sizes.
+
 ## Lean verification
 
 <details>

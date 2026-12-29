@@ -56,6 +56,15 @@ python3 scripts/lean_19_23/check.py
 
 [Sharp convergence in i-Mark](25-i-Mark取石游戏的最优收敛步数/README-en.md) · The restricted seeds in Nivasch and Rubinstein’s §6 converge in 23 steps, and 22 can fail. Lean checks the arithmetic argument for k ≥ 10. Python checks small starts and sharpness.
 
+## Problems 26–27
+
+Two experimental bounds from Table 1 of Nivasch and Rubinstein, both sharp. [Lean proofs and Python checks](scripts/imark_26_27/) cover both games.
+
+| Game | First offset guaranteed correct |
+| --- | ---: |
+| [26 · Subtract 2, divide by 2 or 3](26-减二或除以二三的14步收敛/README-en.md) | 14 |
+| [27 · Subtract 2, divide by 3 or 4](27-减二或除以三四的18步收敛/README-en.md) | 18 |
+
 ## Lean verification
 
 <details>

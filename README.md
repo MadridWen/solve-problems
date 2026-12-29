@@ -52,6 +52,10 @@ python3 scripts/lean_19_23/check.py
 
 [Faults in both directions on strips of height twice the bar length](24-双倍砖长棋盘的横竖贯通缝/README-en.md) · Minimum width, equality cases and joint counts. Written proof and Python checks on 114 board sizes.
 
+## Problem 25
+
+[Sharp convergence in i-Mark](25-i-Mark取石游戏的最优收敛步数/README-en.md) · The restricted seeds in Nivasch and Rubinstein’s §6 converge in 23 steps, and 22 can fail. Lean checks the arithmetic argument for k ≥ 10. Python checks small starts and sharpness.
+
 ## Lean verification
 
 <details>
